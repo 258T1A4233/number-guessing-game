@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1f4037">
+    <title>Guess Master: The Mystical Challenge</title>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- HTML2Canvas for Image Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh; 
+            color: var(--text-color);
+            background: linear-gradient(-45deg, #1f4037, #99f2c8, #3a1c71, #d76d77, #ffaf7b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: auto;
+            z-index: 1;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: clamp(24px, 6vw, 28px); margin-bottom: 5px; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.3); text-align: center; }
+        h2 { font-size: clamp(18px, 5vw, 20px); font-weight: 600; text-align: center; }
+        p { font-size: 14px; opacity: 0.9; margin-bottom: 5px; line-height: 1.5; text-align: center; }
+        .creative-quote { font-style: italic; opacity: 0.85; font-size: 13px; margin-bottom: 5px; text-align: center; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 18px;
+            outline: none;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+        input::placeholder { color: rgba(255, 255, 255, 0.7); text-align: center; }
+        input:focus { border-color: rgba(255,255,255,0.7); background: rgba(255, 255, 255, 0.25); }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        button {
+            width: 100%;
+            padding: 14px 10px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            touch-action: manipulation; 
+        }
+        @media (hover: hover) { button:hover { background: rgba(255, 255, 255, 0.4); } }
+        button:active { transform: scale(0.97); }
+
+        .btn-primary { background: linear-gradient(45deg, #ff512f, #dd2476); border: none; box-shadow: 0 4px 15px rgba(221, 36, 118, 0.4); margin-top: 5px; }
+        @media (hover: hover) { .btn-primary:hover { background: linear-gradient(45deg, #dd2476, #ff512f); } }
+        
+        .btn-whatsapp { background: #25D366; border: none; }
+        @media (hover: hover) { .btn-whatsapp:hover { background: #1ebe57; } }
+        
+        .btn-next { background: linear-gradient(45deg, #11998e, #38ef7d); border: none; font-size: 16px; padding: 15px;}
+        @media (hover: hover) { .btn-next:hover { background: linear-gradient(45deg, #38ef7d, #11998e); } }
+
+        .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; width: 100%; }
+        .level-btn { padding: 12px 5px; font-size: clamp(13px, 3.5vw, 15px); font-weight: 800; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;}
+        .level-btn span { font-size: 11px; font-weight: 400; opacity: 0.9; }
+        .level-btn.hard { grid-column: span 2; padding: 15px 5px;}
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .feedback { font-size: clamp(18px, 5vw, 20px); font-weight: 600; min-height: 30px; margin: 5px 0 15px 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3); text-align: center; }
+        .medal { font-size: 60px; margin: 10px 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); text-align: center; }
+        .sound-notice { font-size: 11px; opacity: 0.7; margin-top: -5px; margin-bottom: 15px; text-align: center; }
+
+        #capture-area { padding: 15px; border-radius: 20px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .action-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 5px; width: 100%; }
+        .btn-row { display: flex; justify-content: center; gap: 10px; width: 100%; }
+        .btn-row button { flex: 1; font-size: 13px; padding: 12px 5px;}
+
+        /* Footer Styles */
+        .app-footer {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 300;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .app-footer p {
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        @media (max-height: 700px) {
+            .app-container { justify-content: flex-start; padding-bottom: 60px; }
+            .glass { padding: 15px; }
+            .medal { font-size: 45px; margin: 5px 0; }
+            .level-grid { gap: 8px; }
+            .level-btn { padding: 8px 5px; }
+            .app-footer { bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="screen-name" class="glass screen active">
+        <h1>Guess Master 🔮</h1>
+        <p>Step into the unknown. Enter your name to prove your clairvoyance.</p>
+        <p class="sound-notice">🔊 Sound on recommended!</p>
+        <input type="text" id="player-name" placeholder="Your Name" autocomplete="off" spellcheck="false" autocorrect="off">
+        <button class="btn-primary" onclick="initGame()">Enter the Void</button> 
+    </div>
+
+    <div id="screen-levels" class="glass screen">
+        <h2>Choose Your Path</h2>
+        <p>You have 90 seconds. Select a mystical challenge.</p>
+        <div class="level-grid">
+            <button class="level-btn" onclick="loadLevel(0)">💎 Crystal Scholar<span>(Numbers 1 - 25)</span></button>
+            <button class="level-btn" onclick="loadLevel(1)">🎴 Mystic Seeker<span>(Numbers 1 - 50)</span></button>
+            <button class="level-btn" onclick="loadLevel(2)">👁️ Oracle's Challenge<span>(Numbers 1 - 100)</span></button>
+            <button class="level-btn" onclick="loadLevel(3)">🎩 Grand Illusionist<span>(Numbers 1 - 200)</span></button>
+            <button class="level-btn hard" onclick="loadLevel(4)">🌌 Master of Minds<span>(Numbers 1 - 500)</span></button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="glass screen">
+        <div class="stats-bar">
+            <span>⏱️ <span id="time-left">90</span>s</span>
+            <span>❤️ <span id="attempts-left">0</span></span>
+        </div>
+        <h2 id="game-title">The Crystal Scholar</h2>
+        <p style="font-size: 12px; margin-bottom: 0;" id="game-subtitle">Range: 1 to 25</p>
+        <div class="feedback" id="feedback-msg">Consulting the spirits...</div>
+        <input type="number" id="guess-input" inputmode="numeric" pattern="[0-9]*" placeholder="Enter vision..." onkeypress="handleEnter(event)">
+        <button class="btn-primary" onclick="makeGuess()">Reveal</button>
+    </div>
+
+    <div id="screen-result" class="glass screen">
+        <div id="capture-area">
+            <h1 id="result-title">You Win!</h1>
+            <p id="creative-quote" class="creative-quote">"Absolutely clairvoyant!"</p>
+            <div id="medal-container" class="medal">🥇</div>
+            <p id="result-desc">Great job, Player!</p>
+            <h2 style="margin-top: 10px; font-size: 14px; opacity: 0.8; display:none;" id="capture-branding">Guess Master App 🎮</h2>
+        </div>
+
+        <div class="action-buttons" id="action-buttons">
+            <button id="next-level-btn" class="btn-primary btn-next" onclick="nextLevel()">⏭️ Next Challenge</button>
+            <div class="btn-row">
+                <button id="download-btn" onclick="downloadImage()">⬇️ Download</button>
+                <button id="share-whatsapp-btn" class="btn-whatsapp" onclick="shareToWhatsApp()">📱 WhatsApp</button>
+            </div>
+            <div class="btn-row">
+                <button onclick="retryLevel()">🔄 Retry Ritual</button>
+                <button onclick="goToLevelMenu()">🎛️ Change Path</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="app-footer">
+    <p>© 2026 Inapudi Saisree<br>Designed for Engineering Project | Designed with ❤️</p>
+</div>
+
+<script>
+    let player = "";
+    let targetNumber = 0;
+    let currentAttempts = 0;
+    let timeLeft = 90;
+    let timerInterval;
+    let shareText = "";
+    
+    const gameLevels = [
+        { max: 25, attempts: 5, name: "💎 Crystal Scholar" },
+        { max: 50, attempts: 7, name: "🎴 Mystic Seeker" },
+        { max: 100, attempts: 10, name: "👁️ Oracle's Challenge" },
+        { max: 200, attempts: 12, name: "🎩 Grand Illusionist" },
+        { max: 500, attempts: 15, name: "🌌 Master of Minds" }
+    ];
+    let currentLevelIndex = 0;
+
+    const winQuotes = [
+        "Absolutely clairvoyant! You read my digital mind.",
+        "Flawless victory! The numbers bow to your wisdom.",
+        "You cracked the code! Are you sure you aren't psychic?",
+        "A true master of the mystic arts!"
+    ];
+    
+    const loseQuotes = [
+        "The crystal ball went dark... The number slipped away!",
+        "So close, yet so far! The machine keeps its secrets.",
+        "Out of time and out of luck! Dust off your crystal ball.",
+        "The spirits are silent. Your vision was clouded."
+    ];
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+        if (!audioCtx) return;
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start(audioCtx.currentTime + delay);
+        oscillator.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function playSound(type) {
+        initAudio();
+        if (type === 'click') playTone(600, 'sine', 0.1);
+        else if (type === 'hint') playTone(400, 'triangle', 0.15);
+        else if (type === 'error') playTone(150, 'square', 0.2);
+        else if (type === 'win') {
+            playTone(400, 'sine', 0.2, 0); playTone(500, 'sine', 0.2, 0.1);
+            playTone(600, 'sine', 0.2, 0.2); playTone(800, 'sine', 0.5, 0.3);
+        } else if (type === 'lose') {
+            playTone(300, 'sawtooth', 0.3, 0); playTone(250, 'sawtooth', 0.3, 0.2); playTone(200, 'sawtooth', 0.6, 0.4);
+        }
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0, 0); 
+    }
+
+    function initGame() {
+        initAudio(); playSound('click');
+        const nameInput = document.getElementById('player-name');
+        player = nameInput.value.trim();
+        
+        if(!player) { 
+            playSound('error'); 
+            alert("Please enter your name, Seeker!"); 
+            nameInput.focus();
+            return; 
+        }
+        
+        nameInput.blur(); 
+        loadLevel(0);
+    }
+    
+    function goToLevelMenu() {
+        playSound('click');
+        switchScreen('screen-levels');
+    }
+
+    function loadLevel(index) {
+        playSound('click');
+        currentLevelIndex = index;
+        
+        const lvl = gameLevels[currentLevelIndex];
+        currentAttempts = lvl.attempts; 
+        timeLeft = 90; 
+        targetNumber = Math.floor(Math.random() * lvl.max) + 1;
+        
+        document.getElementById('game-title').innerText = lvl.name;
+        document.getElementById('game-subtitle').innerText = `Mind Reading Range: 1 to ${lvl.max}`;
+        document.getElementById('attempts-left').innerText = currentAttempts;
+        document.getElementById('time-left').innerText = timeLeft;
+        document.getElementById('feedback-msg').innerText = "Make your first guess...";
+        document.getElementById('guess-input').value = "";
+        
+        switchScreen('screen-game');
+        startTimer();
+    }
+    
+    function retryLevel() { loadLevel(currentLevelIndex); }
+    function nextLevel() { if (currentLevelIndex < gameLevels.length - 1) loadLevel(currentLevelIndex + 1); }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('time-left').innerText = timeLeft;
+            if(timeLeft === 10) playSound('error'); 
+            if(timeLeft <= 0) endGame(false, "Time evaporated into the ether!");
+        }, 1000);
+    }
+
+    function handleEnter(e) { 
+        if(e.key === 'Enter') {
+            document.getElementById('guess-input').blur(); 
+            makeGuess(); 
+        }
+    }
+
+    function makeGuess() {
+        const inputField = document.getElementById('guess-input');
+        const guess = parseInt(inputField.value);
+        const feedback = document.getElementById('feedback-msg');
+        const max = gameLevels[currentLevelIndex].max;
+
+        if(isNaN(guess) || guess < 1 || guess > max) {
+            playSound('error'); 
+            feedback.innerText = "Focus! Invalid vision."; 
+            return;
+        }
+
+        currentAttempts--;
+        document.getElementById('attempts-left').innerText = currentAttempts;
+
+        if(guess === targetNumber) {
+            endGame(true, "Spot on!");
+        } 
+        else if (currentAttempts <= 0) {
+            endGame(false, `Your mind fatigued! The truth was ${targetNumber}.`);
+        } 
+        else if (guess > targetNumber) { 
+            playSound('hint'); 
+            feedback.innerText = "👇 Vision too high!"; 
+        } 
+        else { 
+            playSound('hint'); 
+            feedback.innerText = "👆 Vision too low!"; 
+        }
+        
+        inputField.value = "";
+        if (window.innerWidth > 768) {
+            inputField.focus();
+        }
+    }
+
+    function endGame(isWin, msg) {
+        clearInterval(timerInterval);
+        document.getElementById('guess-input').blur(); 
+        switchScreen('screen-result');
+        
+        const lvl = gameLevels[currentLevelIndex];
+        const title = document.getElementById('result-title');
+        const quoteBox = document.getElementById('creative-quote');
+        const desc = document.getElementById('result-desc');
+        const medalContainer = document.getElementById('medal-container');
+        const branding = document.getElementById('capture-branding');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+
+        if(isWin) {
+            playSound('win');
+            title.innerText = "🔮 Vision Confirmed!";
+            quoteBox.innerText = `"${winQuotes[Math.floor(Math.random() * winQuotes.length)]}"`;
+            branding.style.display = "block";
+            fireworks();
+
+            const attemptsUsed = lvl.attempts - currentAttempts;
+            const attemptRatio = attemptsUsed / lvl.attempts;
+            let medal = "🥉"; let medalName = "Bronze";
+
+            if(attemptRatio <= 0.35) { medal = "🥇"; medalName = "Gold"; }
+            else if (attemptRatio <= 0.70) { medal = "🥈"; medalName = "Silver"; }
+
+            medalContainer.innerText = medal;
+            desc.innerText = `Astounding, ${player}!\nYou earned a ${medalName} Medal in ${attemptsUsed} visions.`;
+            
+            shareText = `I just proved I'm certified psychic! 🔮 I conquered '${lvl.name}' on Guess Master and earned a ${medalName} Medal ${medal}. Think your brain is faster than mine? 🧠✨`;
+
+            if (currentLevelIndex < gameLevels.length - 1) {
+                nextLevelBtn.style.display = "flex";
+            } else {
+                nextLevelBtn.style.display = "none";
+                desc.innerText += "\n\n🏆 YOU ARE THE ULTIMATE MASTER OF MINDS! 🏆";
+            }
+
+        } else {
+            playSound('lose');
+            title.innerText = "💀 Vision Faded";
+            quoteBox.innerText = `"${loseQuotes[Math.floor(Math.random() * loseQuotes.length)]}"`;
+            medalContainer.innerText = "❌";
+            desc.innerText = msg + `\nRest your mind and try again, ${player}.`;
+            branding.style.display = "none";
+            nextLevelBtn.style.display = "none";
+            
+            shareText = `The digital spirits defeated me this time... 💀 I just barely missed the secret number on '${lvl.name}'. Who's brave enough to avenge my loss on Guess Master? ⚔️🎮`;
+        }
+    }
+
+    async function generateImage() {
+        const captureArea = document.getElementById('capture-area');
+        const originalBg = captureArea.style.background;
+        captureArea.style.background = 'linear-gradient(45deg, #3a1c71, #d76d77, #ffaf7b)';
+        captureArea.style.color = '#ffffff';
+
+        await new Promise(r => setTimeout(r, 100));
+
+        const canvas = await html2canvas(captureArea, { 
+            scale: window.devicePixelRatio > 1 ? 2 : 1, 
+            backgroundColor: null, 
+            borderRadius: 20 
+        });
+        
+        captureArea.style.background = originalBg;
+        return canvas;
+    }
+
+    async function downloadImage() {
+        playSound('click');
+        const btn = document.getElementById('download-btn');
+        const originalText = btn.innerText;
+        btn.innerText = "⏳ Wait...";
+        try {
+            const canvas = await generateImage();
+            const dataURL = canvas.toDataURL("image/png");
+            const link = document.createElement('a');
+            link.download = `GuessMaster_${player}_MysticResult.png`;
+            link.href = dataURL; link.click();
+        } catch(e) { alert("Oops! Couldn't manifest the image."); } 
+        finally { btn.innerText = originalText; }
+    }
+
+    async function shareToWhatsApp() {
+        playSound('click');
+        const btn = document.getElementById('share-whatsapp-btn');
+        const originalText = btn.innerText;
+        btn.innerText = "⏳ Wait...";
+        try {
+            const canvas = await generateImage();
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], "GuessMaster_Result.png", { type: "image/png" });
+                
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try { 
+                        await navigator.share({ title: 'Guess Master Result', text: shareText, files: [file] }); 
+                    } catch (err) { 
+                        console.log('Share cancelled', err); 
+                    }
+                } else {
+                    const userWantsToDownload = confirm("Your browser cannot share images directly. We will open WhatsApp for the text, but would you like to download the image first to attach it yourself?");
+                    if(userWantsToDownload) downloadImage();
+                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+                }
+                btn.innerText = originalText;
+            }, 'image/png');
+        } catch (e) { btn.innerText = originalText; }
+    }
+
+    function fireworks() {
+        const duration = 4 * 1000; const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+        const interval = setInterval(function() {
+            if (animationEnd - Date.now() <= 0) return clearInterval(interval);
+            const particleCount = 50 * ((animationEnd - Date.now()) / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+</script>
+</body>
+</html>
